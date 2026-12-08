@@ -13,8 +13,8 @@ final class CityRenderer implements GLSurfaceView.Renderer {
     private final LinkedHashMap<String,FloatBuffer> meshes=new LinkedHashMap<>();
     private final LinkedHashMap<String,Integer> counts=new LinkedHashMap<>();
     private final LinkedHashMap<String,float[]> colors=new LinkedHashMap<>();
-    private FloatBuffer playerBuffer;
-    private int playerCount;
+    private final LinkedHashMap<String,FloatBuffer> playerMeshes=new LinkedHashMap<>();
+    private final LinkedHashMap<String,Integer> playerCounts=new LinkedHashMap<>();
     private final float[] projection=new float[16],view=new float[16],model=new float[16],vp=new float[16],mvp=new float[16];
     private float px=0,pz=0,yaw=0,last;
     private static final String VS="attribute vec3 aPosition; uniform mat4 uMVP; void main(){gl_Position=uMVP*vec4(aPosition,1.0);}";
@@ -127,10 +127,12 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         box("playerPants",-.20f,.43f,0,.29f,.78f,.30f);box("playerPants",.20f,.43f,0,.29f,.78f,.30f);
         box("playerShoes",-.20f,.055f,-.07f,.34f,.16f,.48f);box("playerShoes",.20f,.055f,-.07f,.34f,.16f,.48f);
         box("playerDetail",0,.84f,-.205f,.12f,.12f,.025f);
-        ArrayList<Float>a=new ArrayList<>();for(String k:KEYS){if(k.startsWith("player")){ArrayList<Float>b=buckets.get(k);if(b!=null)a.addAll(b);}}
-        float[]data=new float[a.size()];for(int i=0;i<data.length;i++)data[i]=a.get(i);
-        playerBuffer=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();playerBuffer.put(data).position(0);playerCount=data.length/3;
-        for(String k:KEYS)if(k.startsWith("player"))buckets.remove(k);
+        for(String k:KEYS)if(k.startsWith("player")){
+            ArrayList<Float>b=buckets.get(k);if(b==null||b.isEmpty())continue;
+            float[]data=new float[b.size()];for(int i=0;i<data.length;i++)data[i]=b.get(i);
+            FloatBuffer buffer=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+            buffer.put(data).position(0);playerMeshes.put(k,buffer);playerCounts.put(k,data.length/3);buckets.remove(k);
+        }
     }
     private void upload(){
         for(String k:KEYS){ArrayList<Float>a=buckets.get(k);if(a==null||a.isEmpty())continue;float[]d=new float[a.size()];for(int i=0;i<d.length;i++)d[i]=a.get(i);
@@ -138,7 +140,7 @@ final class CityRenderer implements GLSurfaceView.Renderer {
     }
     private boolean blocked(float x,float z){
         for(int ix=-3;ix<=3;ix++)for(int iz=-3;iz<=3;iz++){
-            float cx=ix*32f,cz=iz*32f;if(Math.abs(x-cx)<8.8f&&Math.abs(z-cz)<8.8f)return true;
+            float cx=ix*32f+16f,cz=iz*32f+16f;if(Math.abs(x-cx)<6.2f&&Math.abs(z-cz)<6.2f)return true;
         }return false;
     }
     public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 gl,int w,int h){GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,62,(float)w/Math.max(1,h),.1f,420f);upload();}
@@ -159,8 +161,7 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         Matrix.setIdentityM(model,0);Matrix.multiplyMM(mvp,0,vp,0,model,0);
         for(String k:KEYS){FloatBuffer b=meshes.get(k);Integer c=counts.get(k);if(b!=null&&c!=null)draw(k,mvp,b,c);}
         Matrix.setIdentityM(model,0);Matrix.translateM(model,0,px,0,pz);Matrix.rotateM(model,0,(float)Math.toDegrees(yaw),0,1,0);Matrix.multiplyMM(mvp,0,vp,0,model,0);
-        GLES20.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES20.glUniform4fv(colorLoc,1,colors.get("playerShirt"),0);
-        playerBuffer.position(0);GLES20.glVertexAttribPointer(posLoc,3,GLES20.GL_FLOAT,false,12,playerBuffer);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,playerCount);
+        for(String k:KEYS){FloatBuffer b=playerMeshes.get(k);Integer count=playerCounts.get(k);if(b!=null&&count!=null)draw(k,mvp,b,count);}
         GLES20.glDisableVertexAttribArray(posLoc);
     }
 }
