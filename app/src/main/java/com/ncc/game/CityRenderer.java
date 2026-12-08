@@ -57,14 +57,24 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         float[] playerData=new float[player.size()];for(int i=0;i<playerData.length;i++)playerData[i]=player.get(i);
         playerVertices=ByteBuffer.allocateDirect(playerData.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();playerVertices.put(playerData).position(0);playerVertexCount=playerData.length/3;
     }
+    private boolean blocked(float x,float z){
+        for(int ix=-4;ix<=4;ix++)for(int iz=-4;iz<=4;iz++){
+            if(Math.abs(ix)<=1&&Math.abs(iz)<=1)continue;
+            float bx=ix*18f+(ix%2)*2f,bz=iz*18f+(iz%2)*2f;
+            if(Math.abs(x-bx)<5.7f&&Math.abs(z-bz)<5.7f)return true;
+        }
+        return false;
+    }
     public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 gl,int w,int h){GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,62,(float)w/Math.max(1,h),.1f,350f);}
     public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl){
         float now=System.nanoTime()/1e9f,dt=Math.min(.05f,now-last);last=now;
         float[] m=input.get();float speed=6f;
         float forward=m[1],side=m[0];
         float len=(float)Math.sqrt(forward*forward+side*side);if(len>1){forward/=len;side/=len;}
-        px+=(float)(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
-        pz+=(float)(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
+        float nextX=px+(float)(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
+        float nextZ=pz+(float)(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
+        if(!blocked(nextX,pz))px=nextX;
+        if(!blocked(px,nextZ))pz=nextZ;
         float camX=px-(float)Math.sin(yaw)*8,camZ=pz+(float)Math.cos(yaw)*8;
         Matrix.setLookAtM(view,0,camX,5.3f,camZ,px,1.1f,pz,0,1,0);
         Matrix.multiplyMM(vp,0,projection,0,view,0);
@@ -72,7 +82,8 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         GLES20.glUseProgram(program);vertices.position(0);GLES20.glEnableVertexAttribArray(posLoc);GLES20.glVertexAttribPointer(posLoc,3,GLES20.GL_FLOAT,false,12,vertices);
         // Draw environment in warm concrete tones.
         Matrix.setIdentityM(model,0);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES20.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES20.glUniform4f(colorLoc,.48f,.47f,.43f,1);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,vertexCount);
-        // Draw all eight Meshy body parts in blue.
+        // Draw all eight Meshy body parts in blue at the player's world position.
+        Matrix.setIdentityM(model,0);Matrix.translateM(model,0,px,0,pz);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES20.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);
         playerVertices.position(0);GLES20.glVertexAttribPointer(posLoc,3,GLES20.GL_FLOAT,false,12,playerVertices);GLES20.glUniform4f(colorLoc,.12f,.28f,.72f,1);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,playerVertexCount);
         GLES20.glDisableVertexAttribArray(posLoc);
     }
