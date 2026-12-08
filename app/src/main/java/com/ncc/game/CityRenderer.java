@@ -46,13 +46,16 @@ final class CityRenderer implements GLSurfaceView.Renderer {
             quad(o,x,0,z,10,h,10);
         }
         // Meshy: torso, head, arms, legs and shoes, assembled as a visible 3D character.
-        quad(o,0,.95f,0,.72f,.95f,.42f);
-        quad(o,0,1.62f,0,.42f,.46f,.42f);
-        quad(o,-.48f,1.02f,0,.22f,.82f,.24f);quad(o,.48f,1.02f,0,.22f,.82f,.24f);
-        quad(o,-.2f,.08f,0,.25f,.78f,.3f);quad(o,.2f,.08f,0,.25f,.78f,.3f);
-        quad(o,-.2f,0,.12f,.32f,.16f,.5f);quad(o,.2f,0,.12f,.32f,.16f,.5f);
+        java.util.ArrayList<Float> player=new java.util.ArrayList<>();
+        quad(player,0,.95f,0,.72f,.95f,.42f);
+        quad(player,0,1.62f,0,.42f,.46f,.42f);
+        quad(player,-.48f,1.02f,0,.22f,.82f,.24f);quad(player,.48f,1.02f,0,.22f,.82f,.24f);
+        quad(player,-.2f,.08f,0,.25f,.78f,.3f);quad(player,.2f,.08f,0,.25f,.78f,.3f);
+        quad(player,-.2f,0,.12f,.32f,.16f,.5f);quad(player,.2f,0,.12f,.32f,.16f,.5f);
         float[] data=new float[o.size()];for(int i=0;i<data.length;i++)data[i]=o.get(i);
         vertices=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();vertices.put(data).position(0);vertexCount=data.length/3;
+        float[] playerData=new float[player.size()];for(int i=0;i<playerData.length;i++)playerData[i]=player.get(i);
+        playerVertices=ByteBuffer.allocateDirect(playerData.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();playerVertices.put(playerData).position(0);playerVertexCount=playerData.length/3;
     }
     public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 gl,int w,int h){GLES20.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,62,(float)w/Math.max(1,h),.1f,350f);}
     public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl){
@@ -68,9 +71,9 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
         GLES20.glUseProgram(program);vertices.position(0);GLES20.glEnableVertexAttribArray(posLoc);GLES20.glVertexAttribPointer(posLoc,3,GLES20.GL_FLOAT,false,12,vertices);
         // Draw environment in warm concrete tones.
-        Matrix.setIdentityM(model,0);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES20.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES20.glUniform4f(colorLoc,.48f,.47f,.43f,1);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,vertexCount-36);
-        // Draw the player as a distinct blue character.
-        int first=vertexCount-36;GLES20.glUniform4f(colorLoc,.12f,.28f,.72f,1);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,first,36);
+        Matrix.setIdentityM(model,0);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES20.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES20.glUniform4f(colorLoc,.48f,.47f,.43f,1);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,vertexCount);
+        // Draw all eight Meshy body parts in blue.
+        playerVertices.position(0);GLES20.glVertexAttribPointer(posLoc,3,GLES20.GL_FLOAT,false,12,playerVertices);GLES20.glUniform4f(colorLoc,.12f,.28f,.72f,1);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,playerVertexCount);
         GLES20.glDisableVertexAttribArray(posLoc);
     }
 }
