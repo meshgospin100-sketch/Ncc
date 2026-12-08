@@ -9,8 +9,8 @@ import java.util.concurrent.atomic.AtomicReference;
 final class CityRenderer implements GLSurfaceView.Renderer {
     private final AtomicReference<float[]> input;
     private int program, posLoc, colorLoc, mvpLoc;
-    private FloatBuffer vertices;
-    private int vertexCount;
+    private FloatBuffer vertices, playerVertices;
+    private int vertexCount, playerVertexCount;
     private final float[] projection=new float[16], view=new float[16], model=new float[16], vp=new float[16], mvp=new float[16];
     private float px=0, pz=0, yaw=0, last;
     private static final String VS="attribute vec3 aPosition; uniform mat4 uMVP; void main(){gl_Position=uMVP*vec4(aPosition,1.0);}";
