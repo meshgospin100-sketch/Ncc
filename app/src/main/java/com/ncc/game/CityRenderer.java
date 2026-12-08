@@ -49,7 +49,7 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         ArrayList<Float>a=bucket(key);for(int[]q:f)for(int i=0;i<6;i+=3)face(a,p,q[i],q[i+1],q[i+2]);
     }
     private void sphere(String key,float x,float y,float z,float rx,float ry,float rz){
-        ArrayList<Float>a=bucket(key);int rings=8,segs=12;
+        ArrayList<Float>a=bucket(key);int rings=20,segs=28;
         for(int r=0;r<rings;r++){double p0=Math.PI*r/rings-Math.PI/2,p1=Math.PI*(r+1)/rings-Math.PI/2;
             for(int s=0;s<segs;s++){double t0=2*Math.PI*s/segs,t1=2*Math.PI*(s+1)/segs;
                 float[]v={x+rx*(float)(Math.cos(p0)*Math.cos(t0)),y+ry*(float)Math.sin(p0),z+rz*(float)(Math.cos(p0)*Math.sin(t0)),
@@ -110,23 +110,67 @@ final class CityRenderer implements GLSurfaceView.Renderer {
         for(int i=0;i<5;i++){float x=16+(i%3)*5,z=16+(i/3)*7;cylinder("trunk",x,0,z,.18f,2);sphere("leaves",x,2.7f,z,1.2f,1.4f,1.2f);}
     }
     private void buildPlayer(){
-        // Local character faces -Z. Layered geometry gives a human silhouette rather than a box figure.
-        box("playerShirt",0,1.02f,0,.78f,.88f,.38f);
-        box("playerShirt",0,1.75f,0,.48f,.16f,.34f);
-        sphere("playerSkin",0,2.02f,-.005f,.245f,.29f,.235f);
-        sphere("playerHair",0,2.22f,.015f,.25f,.13f,.245f);
-        box("playerHair",0,2.12f,-.18f,.42f,.18f,.13f);
-        box("playerDetail",-.095f,2.04f,-.218f,.045f,.045f,.025f);
-        box("playerDetail",.095f,2.04f,-.218f,.045f,.045f,.025f);
-        box("playerDetail",0,1.91f,-.225f,.09f,.025f,.02f);
-        box("playerSkin",0,1.48f,0,.22f,.18f,.22f);
-        // Upper arms and hands.
-        box("playerShirt",-.51f,1.08f,0,.22f,.72f,.25f);box("playerShirt",.51f,1.08f,0,.22f,.72f,.25f);
-        sphere("playerSkin",-.51f,.68f,0,.13f,.14f,.13f);sphere("playerSkin",.51f,.68f,0,.13f,.14f,.13f);
-        // Trousers, separated legs, and shoes.
-        box("playerPants",-.20f,.43f,0,.29f,.78f,.30f);box("playerPants",.20f,.43f,0,.29f,.78f,.30f);
-        box("playerShoes",-.20f,.055f,-.07f,.34f,.16f,.48f);box("playerShoes",.20f,.055f,-.07f,.34f,.16f,.48f);
-        box("playerDetail",0,.84f,-.205f,.12f,.12f,.025f);
+        // Smooth, fully rounded humanoid silhouette. No cube primitives are used for the player.
+        // Character faces -Z. Ellipsoids overlap slightly to create continuous-looking anatomy.
+        // Blue two-piece outfit follows the visual reference while remaining suitable for an all-ages game.
+        // Pelvis and torso
+        sphere("playerSkin",0,.91f,0,.245f,.30f,.155f);
+        sphere("playerShirt",0,1.38f,0,.335f,.43f,.205f);
+        sphere("playerShirt",0,1.62f,0,.285f,.22f,.19f);
+        sphere("playerSkin",0,1.77f,0,.115f,.20f,.115f);
+        // Shoulder caps and upper/lower arms
+        sphere("playerShirt",-.355f,1.57f,0,.155f,.18f,.17f);
+        sphere("playerShirt",.355f,1.57f,0,.155f,.18f,.17f);
+        sphere("playerShirt",-.43f,1.34f,-.005f,.125f,.30f,.13f);
+        sphere("playerShirt",.43f,1.34f,-.005f,.125f,.30f,.13f);
+        sphere("playerSkin",-.45f,1.02f,-.005f,.105f,.25f,.105f);
+        sphere("playerSkin",.45f,1.02f,-.005f,.105f,.25f,.105f);
+        sphere("playerSkin",-.46f,.79f,-.025f,.095f,.115f,.075f);
+        sphere("playerSkin",.46f,.79f,-.025f,.095f,.115f,.075f);
+        // Individual fingers, softly rounded
+        for(int hand=0;hand<2;hand++){
+            float hx=hand==0?-.46f:.46f;
+            for(int f=0;f<4;f++){
+                float fx=hx+(f-1.5f)*.035f;
+                sphere("playerSkin",fx,.705f,-.045f,.018f,.075f,.022f);
+            }
+            sphere("playerSkin",hx+(hand==0?.075f:-.075f),.755f,-.035f,.027f,.065f,.026f);
+        }
+        // Blue skirt with a gently flared silhouette and smooth waistline
+        sphere("playerPants",0,.68f,0,.285f,.20f,.19f);
+        sphere("playerShirt",0,.51f,0,.34f,.23f,.215f);
+        // Legs: upper thighs, knees, calves and ankles
+        sphere("playerSkin",-.145f,.315f,0,.135f,.30f,.135f);
+        sphere("playerSkin",.145f,.315f,0,.135f,.30f,.135f);
+        sphere("playerSkin",-.15f,.105f,-.005f,.095f,.22f,.105f);
+        sphere("playerSkin",.15f,.105f,-.005f,.095f,.22f,.105f);
+        sphere("playerSkin",-.15f,-.005f,-.005f,.075f,.095f,.085f);
+        sphere("playerSkin",.15f,-.005f,-.005f,.075f,.095f,.085f);
+        // Simple blue footwear, rounded rather than cuboid
+        sphere("playerShoes",-.15f,-.055f,-.075f,.115f,.075f,.19f);
+        sphere("playerShoes",.15f,-.055f,-.075f,.115f,.075f,.19f);
+        // Neck, face and ears
+        sphere("playerSkin",0,1.88f,-.005f,.105f,.13f,.105f);
+        sphere("playerSkin",0,2.105f,-.018f,.205f,.255f,.185f);
+        sphere("playerSkin",-.205f,2.105f,-.01f,.045f,.075f,.045f);
+        sphere("playerSkin",.205f,2.105f,-.01f,.045f,.075f,.045f);
+        // Hair cap and long layered locks framing the face and falling behind shoulders
+        sphere("playerHair",0,2.285f,.018f,.218f,.145f,.205f);
+        sphere("playerHair",-.175f,2.16f,.055f,.085f,.23f,.12f);
+        sphere("playerHair",.175f,2.16f,.055f,.085f,.23f,.12f);
+        sphere("playerHair",-.205f,1.91f,.075f,.075f,.30f,.095f);
+        sphere("playerHair",.205f,1.91f,.075f,.075f,.30f,.095f);
+        sphere("playerHair",-.255f,1.72f,.08f,.065f,.22f,.08f);
+        sphere("playerHair",.255f,1.72f,.08f,.065f,.22f,.08f);
+        // Facial features on the front plane
+        sphere("playerDetail",-.072f,2.13f,-.188f,.027f,.018f,.012f);
+        sphere("playerDetail",.072f,2.13f,-.188f,.027f,.018f,.012f);
+        sphere("playerHair",-.072f,2.165f,-.186f,.035f,.012f,.012f);
+        sphere("playerHair",.072f,2.165f,-.186f,.035f,.012f,.012f);
+        sphere("playerSkin",0,2.075f,-.203f,.026f,.045f,.025f);
+        sphere("playerDetail",0,2.015f,-.198f,.052f,.014f,.012f);
+        // A few subtle outfit details
+        sphere("playerDetail",0,1.34f,-.207f,.075f,.035f,.018f);
         for(String k:KEYS)if(k.startsWith("player")){
             ArrayList<Float>b=buckets.get(k);if(b==null||b.isEmpty())continue;
             float[]data=new float[b.size()];for(int i=0;i<data.length;i++)data[i]=b.get(i);
