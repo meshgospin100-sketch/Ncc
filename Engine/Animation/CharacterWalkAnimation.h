@@ -1,0 +1,2 @@
+#pragma once
+namespace ncc {struct CharacterPose{float leftLeg=0,rightLeg=0,leftArm=0,rightArm=0,bodyBob=0;};class CharacterWalkAnimation{public:CharacterPose evaluate(float speed,float timeSeconds)const;};}
